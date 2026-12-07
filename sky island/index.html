@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SKY ISLAND – 2D Adventure Game</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-root">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Top In-Game HUD -->
+    <header id="hud-bar" class="hud-bar hidden">
+      <div class="hud-group hud-left">
+        <div class="hud-pill lives-pill" title="Lives">
+          <span class="pill-label">LIVES</span>
+          <div id="hud-hearts" class="hearts-list"></div>
+        </div>
+        <div class="hud-pill crystal-pill" title="Magical Crystals">
+          <span class="crystal-gem">◆</span>
+          <span id="hud-crystals">0 / 0</span>
+        </div>
+        <div class="hud-pill coin-pill" title="Golden Coins">
+          <span class="coin-disc">●</span>
+          <span id="hud-coins">0</span>
+        </div>
+      </div>
+
+      <div class="hud-group hud-center">
+        <div id="hud-level-badge" class="level-badge">Level 1: The Beginning</div>
+      </div>
+
+      <div class="hud-group hud-right">
+        <button id="btn-hud-music" class="hud-icon-btn" title="Toggle Music">🎵 ON</button>
+        <button id="btn-hud-sfx" class="hud-icon-btn" title="Toggle Sound Effects">🔊 ON</button>
+        <button id="btn-hud-audio" class="hud-icon-btn" title="Audio Settings">⚙️</button>
+        <button id="btn-hud-restart" class="hud-icon-btn" title="Restart Level (R)">↻</button>
+        <button id="btn-hud-pause" class="hud-icon-btn" title="Pause Game (Esc / P)">⏸</button>
+      </div>
+    </header>
+
+    <!-- Level 1 Interactive Tutorial Banner -->
+    <div id="tutorial-banner" class="tutorial-banner hidden">
+      <div class="tutorial-step-tag" id="tutorial-step-tag">STEP 1 OF 5</div>
+      <div class="tutorial-title" id="tutorial-title">Move Left &amp; Right</div>
+      <div class="tutorial-desc" id="tutorial-desc">
+        Press <kbd>←</kbd> Left Arrow or <kbd>→</kbd> Right Arrow to walk across the island.
+      </div>
+      <div class="tutorial-progress-dots" id="tutorial-dots"></div>
+    </div>
+
+    <!-- Floating Toast Notification -->
+    <div id="toast-banner" class="toast-banner hidden"></div>
+
+    <!-- Bottom Controls Hint -->
+    <div id="controls-bar" class="controls-bar hidden">
+      <span><kbd>←</kbd> <kbd>→</kbd> Move</span>
+      <span><kbd>Space</kbd> Jump</span>
+      <span><kbd>Space</kbd> ×2 Double Jump</span>
+      <span><kbd>P</kbd> Pause</span>
+      <span><kbd>R</kbd> Restart</span>
+    </div>
+
+    <!-- Main Menu Overlay -->
+    <div id="menu-overlay" class="overlay-backdrop">
+      <div class="menu-card">
+        <div class="menu-eyebrow">2D FANTASY PLATFORMER</div>
+        <h1 class="game-title">SKY ISLAND</h1>
+        <p class="menu-story">
+          Soar across three magical floating islands, gather glowing crystals,
+          overcome sky hazards, and reach the legendary Sky Castle!
+        </p>
+
+        <div class="level-select-grid" id="level-select-grid">
+          <button class="level-card" data-level="1">
+            <div class="level-card-badge">LEVEL 1</div>
+            <div class="level-card-name">The Beginning</div>
+            <div class="level-card-sub">Tutorial &amp; Green Isle</div>
+            <div class="level-card-status" id="status-lvl-1">Unlocked</div>
+          </button>
+          <button class="level-card" data-level="2">
+            <div class="level-card-badge">LEVEL 2</div>
+            <div class="level-card-name">The Floating Forest</div>
+            <div class="level-card-sub">Waterfalls &amp; Moving Rocks</div>
+            <div class="level-card-status" id="status-lvl-2">Locked</div>
+          </button>
+          <button class="level-card" data-level="3">
+            <div class="level-card-badge">LEVEL 3</div>
+            <div class="level-card-name">The Sky Castle</div>
+            <div class="level-card-sub">Bridges, Chest &amp; Finale</div>
+            <div class="level-card-status" id="status-lvl-3">Locked</div>
+          </button>
+        </div>
+
+        <div class="menu-actions">
+          <button id="btn-start-game" class="btn btn-primary btn-large">Start Game</button>
+          <button id="btn-open-audio-menu" class="btn btn-secondary">Audio Settings</button>
+        </div>
+
+        <div class="menu-controls-summary">
+          <span><kbd>←</kbd> <kbd>→</kbd> Move</span>
+          <span>•</span>
+          <span><kbd>Space</kbd> Jump &amp; Double Jump</span>
+          <span>•</span>
+          <span>Collect Crystals &amp; Reach the Portal</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Level 1 Welcome Screen -->
+    <div id="welcome-overlay" class="overlay-backdrop hidden">
+      <div class="modal-card welcome-card">
+        <div class="modal-eyebrow">LEVEL 1 – THE BEGINNING</div>
+        <h2>Welcome to Sky Island!</h2>
+        <p class="modal-text">
+          You are a brave sky adventurer exploring ancient floating islands high above the clouds.
+          Your mission is to journey across <strong>three islands</strong>, collect glowing
+          <strong>magical crystals</strong>, avoid treacherous obstacles, and reach the
+          <strong>Sky Castle</strong>!
+        </p>
+        <div class="welcome-keys-grid">
+          <div class="key-guide-item">
+            <div class="key-cap-group"><kbd>←</kbd> <kbd>→</kbd></div>
+            <div>
+              <strong>Move Left &amp; Right</strong>
+              <span>Walk and steer in mid-air</span>
+            </div>
+          </div>
+          <div class="key-guide-item">
+            <div class="key-cap-group"><kbd>Space</kbd></div>
+            <div>
+              <strong>Jump</strong>
+              <span>Leap across gaps and onto ledges</span>
+            </div>
+          </div>
+          <div class="key-guide-item">
+            <div class="key-cap-group"><kbd>Space</kbd> ×2</div>
+            <div>
+              <strong>Double Jump</strong>
+              <span>Press Space again in mid-air to soar higher!</span>
+            </div>
+          </div>
+        </div>
+        <button id="btn-begin-tutorial" class="btn btn-primary btn-large">Begin Tutorial</button>
+      </div>
+    </div>
+
+    <!-- Pause Overlay -->
+    <div id="pause-overlay" class="overlay-backdrop hidden">
+      <div class="modal-card narrow">
+        <div class="modal-eyebrow">ADVENTURE PAUSED</div>
+        <h2>Take a Breather</h2>
+        <p class="modal-text">The clouds drift peacefully beneath your feet.</p>
+        <div class="modal-stack">
+          <button id="btn-resume-game" class="btn btn-primary">Resume Game</button>
+          <button id="btn-restart-from-pause" class="btn btn-secondary">Restart Level</button>
+          <button id="btn-audio-from-pause" class="btn btn-secondary">Audio Settings</button>
+          <button id="btn-menu-from-pause" class="btn btn-ghost">Return to Main Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Audio Settings Modal -->
+    <div id="audio-overlay" class="overlay-backdrop hidden">
+      <div class="modal-card narrow">
+        <div class="modal-eyebrow">SOUND &amp; MUSIC</div>
+        <h2>Audio Settings</h2>
+        <div class="audio-settings-list">
+          <div class="setting-row">
+            <div class="setting-info">
+              <strong>Background Music</strong>
+              <span>Unique fantasy soundtrack per island</span>
+            </div>
+            <button id="btn-toggle-music" class="toggle-btn active">ON</button>
+          </div>
+          <div class="setting-row">
+            <div class="setting-info">
+              <strong>Sound Effects</strong>
+              <span>Jumps, crystals, wind, birds &amp; waterfalls</span>
+            </div>
+            <button id="btn-toggle-sfx" class="toggle-btn active">ON</button>
+          </div>
+          <div class="setting-row column">
+            <div class="setting-volume-head">
+              <strong>Master Volume</strong>
+              <span id="volume-label">75%</span>
+            </div>
+            <input id="volume-slider" type="range" min="0" max="100" value="75" />
+          </div>
+        </div>
+        <button id="btn-close-audio" class="btn btn-primary">Done</button>
+      </div>
+    </div>
+
+    <!-- Level Complete Overlay -->
+    <div id="complete-overlay" class="overlay-backdrop hidden">
+      <div class="modal-card narrow complete-card">
+        <div class="modal-eyebrow" id="complete-eyebrow">ISLAND CLEARED</div>
+        <h2 id="complete-title">Level Complete!</h2>
+        <p id="complete-message" class="modal-text">Great! You are ready for your adventure!</p>
+        <div id="complete-stats" class="stats-box"></div>
+        <div class="modal-stack">
+          <button id="btn-next-level" class="btn btn-primary">Continue to Next Level</button>
+          <button id="btn-replay-level" class="btn btn-secondary">Replay Level</button>
+          <button id="btn-menu-from-complete" class="btn btn-ghost">Main Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Game Over Overlay -->
+    <div id="gameover-overlay" class="overlay-backdrop hidden">
+      <div class="modal-card narrow gameover-card">
+        <div class="modal-eyebrow">OUT OF LIVES</div>
+        <h2>Fell Into the Clouds!</h2>
+        <p class="modal-text">Don't give up, adventurer — the floating islands await!</p>
+        <div class="modal-stack">
+          <button id="btn-retry-level" class="btn btn-primary">Try Level Again</button>
+          <button id="btn-menu-from-gameover" class="btn btn-ghost">Main Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Final Victory Overlay -->
+    <div id="victory-overlay" class="overlay-backdrop hidden">
+      <div class="modal-card victory-card">
+        <div class="victory-crown">👑</div>
+        <div class="modal-eyebrow">GRAND ADVENTURE COMPLETE</div>
+        <h2 class="victory-headline">CONGRATULATIONS! YOU HAVE COMPLETED SKY ISLAND!</h2>
+        <p class="modal-text">
+          You conquered the floating forest, crossed the sky castle bridges, unlocked the magical
+          treasure chest, and gathered the final crystals!
+        </p>
+        <div id="victory-stats" class="stats-box"></div>
+        <div class="modal-actions">
+          <button id="btn-play-again" class="btn btn-primary btn-large">Play Again</button>
+          <button id="btn-menu-from-victory" class="btn btn-secondary">Main Menu</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/audio.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
